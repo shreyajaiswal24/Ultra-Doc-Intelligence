@@ -1,0 +1,97 @@
+RATE CONFIRMATION AGREEMENT
+===========================
+
+Confirmation Number: RC-2024-98765
+Date: February 1, 2024
+
+BROKER INFORMATION
+------------------
+Company: Premier Freight Solutions
+Address: 900 Logistics Center Drive, Suite 100
+         Dallas, TX 75201
+Contact: Sarah Williams
+Email: sarah.williams@premierfreight.com
+Phone: (214) 555-0300
+
+CARRIER INFORMATION
+-------------------
+Carrier: Mountain State Trucking Co.
+MC Number: MC-789012
+DOT Number: 1234567
+Address: 450 Highway Drive
+         Denver, CO 80202
+Contact: Robert Brown
+Email: rbrown@mountainstatetrucking.com
+Phone: (303) 555-0400
+
+LOAD DETAILS
+------------
+Reference Number: LOAD-2024-5555
+PO Number: PO-88899
+Shipment ID: SHP-2024-02-001
+
+ORIGIN
+------
+Facility: Global Electronics Manufacturing
+Address: 2200 Technology Park
+         Austin, TX 78701
+Pickup Date: February 3, 2024
+Pickup Time: 10:00 AM - 2:00 PM CST
+Contact: Warehouse Manager (512) 555-0500
+
+DESTINATION
+-----------
+Facility: West Coast Electronics Depot
+Address: 8800 Pacific Industrial Way
+         Seattle, WA 98101
+Delivery Date: February 6, 2024
+Delivery Time: 8:00 AM - 12:00 PM PST
+Contact: Receiving Dept (206) 555-0600
+
+EQUIPMENT & COMMODITY
+---------------------
+Equipment Required: 53' Dry Van with Air Ride
+Commodity: Electronic Components and Circuit Boards
+Pieces: 18 pallets
+Weight: 28,000 lbs
+Value: $450,000
+
+RATE INFORMATION
+----------------
+Line Haul: $2,800.00
+Fuel Surcharge: $280.00
+Detention (2 hours free): $75.00/hour after
+Lumper (if required): Reimbursable with receipt
+Total Agreed Rate: $3,080.00 USD
+
+Payment Terms: Quick Pay available (2% fee) or Net 21 days
+
+REQUIREMENTS
+------------
+- Driver must have valid TWIC card
+- No smoking within 50 feet of cargo
+- GPS tracking required
+- Check calls every 4 hours
+- Temperature monitoring logs required
+- Clean, odor-free trailer required
+
+ACCESSORIAL CHARGES
+-------------------
+Layover: $350.00 per day
+Redelivery: $250.00
+TONU (Truck Order Not Used): $400.00
+
+SPECIAL NOTES
+-------------
+High-value shipment - signature required at delivery
+Shrink wrap must remain intact
+Do not double stack any pallets
+Electronic components are static sensitive
+
+By signing below, carrier agrees to all terms and conditions
+as outlined in the Broker-Carrier Agreement dated January 1, 2024.
+
+Broker Representative: ___________________ Date: ___________
+Carrier Representative: ___________________ Date: ___________
+
+This rate confirmation is valid for 24 hours from issue time.

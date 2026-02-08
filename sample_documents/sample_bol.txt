@@ -1,0 +1,72 @@
+BILL OF LADING
+==============
+
+Document Number: BOL-2024-001234
+Date Issued: January 15, 2024
+
+SHIPPER INFORMATION
+-------------------
+Company: ABC Manufacturing Inc.
+Contact: John Smith
+Address: 1234 Industrial Parkway
+         Chicago, IL 60601
+Phone: (312) 555-0100
+
+CONSIGNEE INFORMATION
+---------------------
+Company: XYZ Distribution Center
+Contact: Jane Doe
+Address: 5678 Commerce Boulevard
+         Los Angeles, CA 90001
+Phone: (213) 555-0200
+
+CARRIER INFORMATION
+-------------------
+Carrier Name: FastFreight Logistics LLC
+MC Number: MC-123456
+Driver: Mike Johnson
+Truck Number: TRK-789
+Trailer Number: TRL-456
+
+SHIPMENT DETAILS
+----------------
+Pickup Date: January 16, 2024 at 8:00 AM CST
+Delivery Date: January 19, 2024 at 2:00 PM PST
+Equipment Type: 53' Dry Van
+Mode: FTL (Full Truckload)
+
+CARGO INFORMATION
+-----------------
+Commodity: Industrial Machinery Parts
+Number of Pieces: 24 pallets
+Weight: 42,500 lbs
+Dimensions: Various (see packing list)
+
+FREIGHT CHARGES
+---------------
+Line Haul Rate: $3,250.00
+Fuel Surcharge: $325.00 (10%)
+Total Rate: $3,575.00 USD
+
+Payment Terms: Net 30 days
+
+SPECIAL INSTRUCTIONS
+--------------------
+- Tail gate delivery required at destination
+- Call consignee 2 hours before arrival
+- Temperature sensitive - maintain between 60-75°F
+- Do not stack pallets more than 2 high
+- Forklift unloading required
+
+SIGNATURES
+----------
+Shipper Signature: ___________________ Date: ___________
+Driver Signature: ___________________ Date: ___________
+Consignee Signature: ___________________ Date: ___________
+
+This is to certify that the above named materials are properly classified,
+described, packaged, marked and labeled, and are in proper condition for
+transportation according to the applicable regulations of the Department
+of Transportation.
+
+Terms and Conditions apply as per carrier's published tariff.

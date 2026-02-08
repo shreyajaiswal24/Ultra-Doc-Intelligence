@@ -1,0 +1,10 @@
+pysqlite3-binary
+chromadb
+sentence-transformers
+pymupdf
+python-docx
+langchain-text-splitters
+streamlit
+pydantic
+python-dotenv
+requests
