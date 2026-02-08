@@ -2,6 +2,11 @@
 
 AI-powered logistics document Q&A system with RAG (Retrieval-Augmented Generation), guardrails, and structured data extraction.
 
+## Links
+
+- **GitHub Repository:** [github.com/shreyajaiswal24/Ultra-Doc-Intelligence](https://github.com/shreyajaiswal24/Ultra-Doc-Intelligence)
+- **Hosted UI:** [ultra-doc-intelligence-6s5ttojjymkhjbvucvhsdx.streamlit.app](https://ultra-doc-intelligence-6s5ttojjymkhjbvucvhsdx.streamlit.app/)
+
 ## Features
 
 - **Document Upload**: Support for PDF, DOCX, and TXT files
@@ -12,49 +17,55 @@ AI-powered logistics document Q&A system with RAG (Retrieval-Augmented Generatio
 
 ## Architecture
 
+The application runs as a **single unified Streamlit process** suitable for deployment on Streamlit Community Cloud. All backend logic is invoked directly as Python function calls — no separate API server needed.
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        Streamlit Frontend                        │
-│                    (Upload, Q&A, Extraction UI)                  │
-└─────────────────────────────┬───────────────────────────────────┘
-                              │ HTTP/REST
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                         FastAPI Backend                          │
-├─────────────────────────────────────────────────────────────────┤
-│  /upload     │  /ask           │  /extract                      │
-│  Parse →     │  Embed Query →  │  Full Doc →                    │
-│  Chunk →     │  Retrieve →     │  Claude Extraction →           │
-│  Embed →     │  Generate →     │  Validate                      │
-│  Store       │  Validate       │                                 │
-└──────┬───────┴────────┬────────┴────────────────────────────────┘
-       │                │
-       ▼                ▼
-┌──────────────┐  ┌──────────────┐  ┌──────────────────────────────┐
-│   ChromaDB   │  │  Sentence    │  │      Claude 3.5 Sonnet       │
-│  (Vectors)   │  │ Transformers │  │   (Answer Gen + Extraction)  │
-│              │  │ (Embeddings) │  │                              │
-└──────────────┘  └──────────────┘  └──────────────────────────────┘
+│                   Unified Streamlit App (app.py)                │
+│                                                                 │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────┐ │
+│  │   Sidebar     │  │   Q&A Tab    │  │   Extraction Tab      │ │
+│  │  Upload/Mgmt  │  │  ask_question│  │   extract_data        │ │
+│  └──────┬───────┘  └──────┬───────┘  └──────────┬────────────┘ │
+│         │                 │                      │              │
+│  ┌──────▼─────────────────▼──────────────────────▼────────────┐ │
+│  │                  Backend Modules (direct calls)             │ │
+│  │  DocumentProcessor  │  RAGEngine  │  StructuredExtractor    │ │
+│  └──────┬──────────────┴──────┬─────┴──────────┬──────────────┘ │
+│         │                     │                │                │
+│  ┌──────▼──────┐  ┌──────────▼─────┐  ┌───────▼──────────────┐ │
+│  │  ChromaDB   │  │  Sentence      │  │   Mistral AI API     │ │
+│  │  (Vectors)  │  │  Transformers  │  │   (mistral-small)    │ │
+│  └─────────────┘  │  (Embeddings)  │  └──────────────────────┘ │
+│                   └────────────────┘                            │
+└─────────────────────────────────────────────────────────────────┘
 ```
+
+### Data Flow
+
+1. **Upload**: Document → Parse (PyMuPDF/python-docx) → Chunk (RecursiveTextSplitter) → Embed (all-MiniLM-L6-v2) → Store (ChromaDB)
+2. **Q&A**: Question → Embed → Semantic Search → Top-K Retrieval → LLM Generation (Mistral) → Guardrail Validation → Response
+3. **Extraction**: Full Text → LLM Extraction (Mistral) → Field Validation → Confidence Scoring → Structured Output
 
 ## Tech Stack
 
 | Component | Technology | Purpose |
 |-----------|------------|---------|
-| Backend | FastAPI | REST API with async support |
-| Vector DB | ChromaDB | Local vector storage with persistence |
-| Embeddings | sentence-transformers | `all-MiniLM-L6-v2` (384 dims, local) |
-| LLM | Google Gemini 1.5 Flash | Answer generation & extraction (free tier) |
-| Doc Parsing | PyMuPDF + python-docx | PDF/DOCX/TXT support |
-| Chunking | LangChain | RecursiveTextSplitter |
-| Frontend | Streamlit | Interactive web UI |
+| App Framework | Streamlit | Unified UI + backend in single process |
+| Vector DB | ChromaDB | Local vector storage with cosine similarity |
+| Embeddings | sentence-transformers | `all-MiniLM-L6-v2` (384 dims, runs locally) |
+| LLM | Mistral AI | `mistral-small-latest` for answer generation & extraction |
+| Doc Parsing | PyMuPDF + python-docx | PDF, DOCX, TXT support |
+| Chunking | LangChain | RecursiveCharacterTextSplitter |
+| Validation | Pydantic | Request/response schema validation |
 
-## Quick Start
+## Quick Start (Run Locally)
 
-### 1. Install Dependencies
+### 1. Clone & Install
 
 ```bash
-cd ultra-doc-intelligence
+git clone https://github.com/shreyajaiswal24/Ultra-Doc-Intelligence.git
+cd Ultra-Doc-Intelligence
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -62,157 +73,133 @@ pip install -r requirements.txt
 
 ### 2. Configure API Key
 
-```bash
-cp .env.example .env
-# Edit .env and add your Google Gemini API key
-# Get free key at: https://makersuite.google.com/app/apikey
+Create `.streamlit/secrets.toml`:
+```toml
+MISTRAL_API_KEY = "your_mistral_api_key_here"
 ```
 
-### 3. Start the Backend
-
-```bash
-uvicorn backend.main:app --reload
-```
-
-The API will be available at `http://localhost:8000`
-
-### 4. Start the Frontend
+### 3. Run
 
 ```bash
-streamlit run frontend/app.py
+streamlit run app.py
 ```
 
-The UI will open at `http://localhost:8501`
+The app opens at `http://localhost:8501`.
 
-## API Endpoints
+## Chunking Strategy
 
-### `POST /upload`
-Upload and process a document.
+- **Method**: `RecursiveCharacterTextSplitter` from LangChain
+- **Chunk Size**: 500 characters (configurable via `CHUNK_SIZE` env var)
+- **Chunk Overlap**: 50 characters (configurable via `CHUNK_OVERLAP` env var)
+- **Separators**: `["\n\n", "\n", ". ", " ", ""]` — splits at paragraph boundaries first, then sentences, then words
+- **Rationale**: 500-char chunks are small enough to be semantically focused (improving retrieval precision) while large enough to retain context. The 50-char overlap ensures sentences at chunk boundaries aren't lost.
 
-```bash
-curl -X POST "http://localhost:8000/upload" \
-  -F "file=@sample_bol.pdf"
-```
+## Retrieval Method
 
-Response:
-```json
-{
-  "document_id": "sample_bol_a1b2c3d4",
-  "filename": "sample_bol.pdf",
-  "chunk_count": 12,
-  "status": "success"
-}
-```
+- **Embedding Model**: `all-MiniLM-L6-v2` (384 dimensions, runs locally — no API calls)
+- **Vector Store**: ChromaDB with per-document collections and cosine similarity metric
+- **Top-K**: 5 chunks retrieved per query (configurable via `TOP_K_CHUNKS` env var)
+- **Distance → Similarity**: ChromaDB returns cosine distance; converted via `similarity = 1 - distance`
+- **Answer Generation**: Top-K chunks are formatted with relevance scores and sent to Mistral AI with a strict grounding prompt ("Answer ONLY based on the provided context")
 
-### `POST /ask`
-Ask a question about an uploaded document.
+## Guardrails Approach
 
-```bash
-curl -X POST "http://localhost:8000/ask" \
-  -H "Content-Type: application/json" \
-  -d '{"document_id": "sample_bol_a1b2c3d4", "question": "What is the carrier rate?"}'
-```
+### Q&A Guardrails (`Guardrails` class)
 
-Response:
-```json
-{
-  "answer": "The carrier rate is $2,500.00 USD for this shipment.",
-  "sources": [
-    {
-      "text": "Rate: $2,500.00 USD...",
-      "similarity": 0.89,
-      "chunk_index": 3
-    }
-  ],
-  "confidence": 0.85,
-  "warning": null
-}
-```
+1. **Refusal Gate**: If the maximum chunk similarity < 0.3, the system refuses to answer entirely ("Not found in document") — prevents hallucination on unrelated questions
+2. **Grounded Generation**: The LLM prompt explicitly instructs: "Answer ONLY based on the provided context. If the answer is not in the context, say 'Not found in document.'"
+3. **Source Attribution**: Every answer includes the exact source chunks and their similarity scores, enabling user verification
+4. **Low-Confidence Warning**: Answers with confidence < 0.5 display a visible warning ("Low confidence — please verify this answer manually")
 
-### `POST /extract`
-Extract structured shipment data.
+### Extraction Guardrails (`ExtractionGuardrails` class)
 
-```bash
-curl -X POST "http://localhost:8000/extract" \
-  -H "Content-Type: application/json" \
-  -d '{"document_id": "sample_bol_a1b2c3d4"}'
-```
+1. **Field-Level Validation**: Each extracted field is checked against the source text for exact or partial matches
+2. **Source Snippets**: For each field, the system locates and returns the source text snippet that supports the extraction
+3. **Null for Missing**: The extraction prompt explicitly instructs "Use null for fields that are not present" — prevents fabrication
 
-Response:
-```json
-{
-  "shipment_data": {
-    "shipment_id": "BOL-2024-001234",
-    "shipper": "ABC Logistics",
-    "consignee": "XYZ Warehouse",
-    "rate": 2500.00,
-    "currency": "USD",
-    ...
-  },
-  "field_confidences": [...],
-  "overall_confidence": 0.82
-}
-```
+## Confidence Scoring Method
 
-### `GET /documents`
-List all indexed documents.
-
-### `DELETE /documents/{document_id}`
-Delete a document from the index.
-
-## Guardrails & Confidence Scoring
-
-The system uses a multi-factor confidence score:
+### Q&A Confidence (3-factor weighted score)
 
 ```
-confidence = (
-    0.4 × retrieval_similarity +    # How well chunks match the query
-    0.3 × chunk_agreement +         # Do multiple chunks support the answer?
-    0.3 × answer_groundedness       # Is answer text found in sources?
-)
+confidence = 0.4 × retrieval_similarity + 0.3 × chunk_agreement + 0.3 × groundedness
 ```
+
+| Factor | Weight | How It's Calculated |
+|--------|--------|---------------------|
+| **Retrieval Similarity** | 40% | Weighted average of top-K chunk similarities (top results weighted more via 1/rank) |
+| **Chunk Agreement** | 30% | Fraction of retrieved chunks whose content matches ≥30% of answer terms; single-chunk factual answers (≥60% term match) get a floor of 0.6 |
+| **Groundedness** | 30% | Hybrid: 40% phrase-matching (2–3 word sequences in source text) + 60% individual word matching (words >3 chars found in sources) |
 
 **Thresholds:**
-- `confidence ≥ 0.7`: High confidence (green)
-- `0.5 ≤ confidence < 0.7`: Medium confidence (yellow) - verify manually
-- `confidence < 0.5`: Low confidence (red) - warning displayed
-- `max_similarity < 0.3`: Refuses to answer ("Not found in document")
+
+| Range | Label | UI Display |
+|-------|-------|------------|
+| ≥ 0.7 | High confidence | Green indicator |
+| 0.5 – 0.7 | Medium confidence | Orange indicator + verify manually |
+| < 0.5 | Low confidence | Red indicator + warning message |
+| < 0.3 (max similarity) | Refused | "Not found in document" |
+
+### Extraction Confidence
+
+- **Exact match** in source text → 0.95
+- **Partial match** (word-level overlap) → 0.5 + 0.4 × (matched words / total words)
+- **No match** → 0.3
+- **Overall**: Average of all non-null field confidence scores
+
+## Failure Cases & Known Limitations
+
+| Failure Case | Behavior | Reason |
+|---|---|---|
+| Scanned/image-only PDFs | Rejects with error message | No OCR support — PyMuPDF extracts only text-based PDFs |
+| Very long documents (>15K chars) | Extraction truncates; may miss fields at end | Context window limit for extraction prompt |
+| Ambiguous questions | May return low-confidence answer | Retrieval pulls multiple weakly-related chunks |
+| Multi-document queries | Not supported | Each query targets a single document collection |
+| Tables in complex PDFs | May lose formatting | PyMuPDF text extraction doesn't preserve table structure perfectly |
+| Non-English documents | Degraded accuracy | Embedding model and LLM are English-optimized |
+| Ephemeral storage on Cloud | Data lost on app restart | Streamlit Cloud doesn't persist disk state |
+| Cold start latency | ~30-60s on first load | SentenceTransformer model download + initialization |
+
+## Improvement Ideas
+
+1. **OCR Support**: Integrate Tesseract or a cloud OCR service for scanned PDFs
+2. **Multi-Document Querying**: Allow cross-document search with document-level ranking
+3. **Response Caching**: Cache repeated questions per document to reduce LLM API calls
+4. **Table-Aware Parsing**: Use a table extraction library (e.g., Camelot, tabula) for structured PDF tables
+5. **Fine-Tuned Extraction**: Train a domain-specific model for logistics field extraction
+6. **Batch Upload**: Support uploading and processing multiple documents at once
+7. **Export to CSV/Excel**: Allow exporting extracted shipment data
+8. **Persistent Cloud Storage**: Use a managed vector DB (Pinecone, Weaviate) for production persistence
+9. **Streaming Answers**: Stream LLM responses token-by-token for better UX
+10. **User Feedback Loop**: Let users flag incorrect answers to improve retrieval over time
 
 ## Project Structure
 
 ```
-ultra-doc-intelligence/
+Ultra-Doc-Intelligence/
+├── app.py                      # Unified Streamlit app (single entry point)
 ├── backend/
 │   ├── __init__.py
-│   ├── main.py              # FastAPI app + endpoints
-│   ├── document_processor.py # Parse, chunk, embed, store
-│   ├── rag_engine.py        # Retrieval + answer generation
-│   ├── extractor.py         # Structured data extraction
-│   ├── guardrails.py        # Confidence scoring + validation
-│   └── models.py            # Pydantic schemas
+│   ├── document_processor.py   # Parse, chunk, embed, store
+│   ├── rag_engine.py           # Retrieval + answer generation
+│   ├── extractor.py            # Structured data extraction
+│   ├── guardrails.py           # Confidence scoring + validation
+│   ├── gemini_client.py        # Mistral AI API client
+│   └── models.py               # Pydantic schemas
 ├── frontend/
-│   └── app.py               # Streamlit UI
-├── chroma_db/               # Vector database (auto-created)
+│   └── app.py                  # Original frontend (for reference)
+├── sample_documents/           # Sample test documents
+├── .streamlit/
+│   └── config.toml             # Theme + upload config
 ├── requirements.txt
 ├── .env.example
+├── .gitignore
 └── README.md
-```
-
-## Configuration
-
-Environment variables (`.env`):
-
-```bash
-GEMINI_API_KEY=your_key_here
-CHUNK_SIZE=500          # Characters per chunk
-CHUNK_OVERLAP=50        # Overlap between chunks
-TOP_K_CHUNKS=5          # Number of chunks to retrieve
-CHROMA_PERSIST_DIR=./chroma_db
 ```
 
 ## Extracted Fields
 
-The extraction endpoint identifies these logistics fields:
+The extraction module identifies 15 logistics fields:
 
 | Field | Description |
 |-------|-------------|
@@ -231,55 +218,6 @@ The extraction endpoint identifies these logistics fields:
 | `destination_address` | Full delivery address |
 | `commodity` | Description of goods |
 | `special_instructions` | Special handling notes |
-
-## Limitations & Future Improvements
-
-### Current Limitations
-- No OCR support for scanned PDFs
-- Single document queries only
-- No caching of repeated questions
-- Maximum document size ~15K characters for extraction
-
-### Potential Improvements
-- Add OCR with Tesseract or cloud OCR
-- Multi-document querying
-- Response caching with Redis
-- Async processing for large files
-- Fine-tuned extraction model
-- Batch document upload
-- Export extracted data to CSV/Excel
-
-## Testing
-
-### Unit Test: Document Upload
-```bash
-curl -X POST "http://localhost:8000/upload" -F "file=@test.pdf"
-# Verify: chunk_count > 0
-```
-
-### RAG Test: Grounded Answer
-```bash
-curl -X POST "http://localhost:8000/ask" \
-  -H "Content-Type: application/json" \
-  -d '{"document_id": "YOUR_DOC_ID", "question": "What is the rate?"}'
-# Verify: answer references document content, sources provided
-```
-
-### Guardrail Test: Unrelated Question
-```bash
-curl -X POST "http://localhost:8000/ask" \
-  -H "Content-Type: application/json" \
-  -d '{"document_id": "YOUR_DOC_ID", "question": "What is the weather today?"}'
-# Verify: "Not found in document" response
-```
-
-### Extraction Test
-```bash
-curl -X POST "http://localhost:8000/extract" \
-  -H "Content-Type: application/json" \
-  -d '{"document_id": "YOUR_DOC_ID"}'
-# Verify: JSON with shipment fields
-```
 
 ## License
 
